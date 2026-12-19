@@ -1,0 +1,27 @@
+.env
+*.db
+*.db-wal
+*.db-shm
+data/
+passwords.txt
+passwords_plain.txt
+teachers.txt
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+docker/certs/
+certs/*
+!certs/README.md
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Найденный путь к python.exe — у каждого свой
+.python-path

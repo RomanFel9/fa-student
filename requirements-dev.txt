@@ -1,0 +1,11 @@
+-r requirements.txt
+pytest==8.3.4
+pytest-cov==6.0.0
+pytest-asyncio==0.25.0
+ruff==0.8.4
+mypy==1.14.0
+types-redis
+
+# Аудит зависимостей на известные уязвимости.
+# Запуск: python -m pip_audit -r requirements.txt
+pip-audit>=2.7.3

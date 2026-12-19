@@ -1,0 +1,1291 @@
+/* ═══════════════════════════════════════════════════════════════
+   ФА Студент — оформление интерфейса
+   Палитра из брендбука Финансового университета
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Основная палитра */
+  --dark:        #07323E;
+  --dark-2:      #0B4350;
+  --teal:        #007880;
+  --teal-light:  #00A8B4;
+  --accent:      #009FAB;
+  --accent-soft: #D8F4F6;
+
+  /* Цвета логотипа */
+  --navy:        #2B4878;
+  --red:         #CC3C3C;
+
+  /* Поверхности */
+  --bg:          #F4FAFB;
+  --surface:     #FFFFFF;
+  --surface-2:   #EDF6F7;
+  --border:      #DCE9EB;
+  /* Граница поля ввода — это контур элемента управления, для него
+     норма 3:1 (WCAG 1.4.11). Обычная --border даёт 1.24:1: поле
+     почти не видно, особенно на ярком экране в аудитории. */
+  --border-strong: #649EA6;
+  /* Акцент как ТЕКСТ. Сам --accent (#009FAB) на белом даёт 3.21:1 —
+     достаточно для границ и заливок, но не для надписей. Для ссылок
+     и активных пунктов берётся более тёмный оттенок. */
+  --accent-text: #007880;
+  --border-soft: #EAF3F4;
+
+  /* Текст */
+  --ink:         #0C2B33;
+  --ink-2:       #3E6570;
+  /* Приглушённый текст. Прежний #7C9AA3 давал контраст 3.0:1 —
+     ниже нормы WCAG 4.5:1 для обычного текста. Им набраны подсказки
+     под полями и подписи в списках: именно те места, где текст мелкий
+     и читается тяжелее всего. */
+  --ink-3:       #5B7982;
+
+  /* Состояния */
+  --ok:          #14794A;
+  --ok-bg:       #DFF5EA;
+  --warn:        #9A6000;   /* было #A96A00 — 3.92:1 на своей плашке */
+  --warn-bg:     #FDF0D8;
+  --danger:      #C23434;
+  --danger-bg:   #FCE9E9;
+
+  /* Метрики */
+  --radius:      12px;
+  --radius-sm:   8px;
+  --radius-lg:   18px;
+  --header-h:    58px;
+  --nav-h:       64px;
+  --shadow:      0 1px 2px rgba(7,50,62,.06), 0 4px 16px rgba(7,50,62,.05);
+  --shadow-lg:   0 8px 32px rgba(7,50,62,.14);
+  --ease:        cubic-bezier(.4,0,.2,1);
+
+  /* ═══ Движение ═══
+     Длительности намеренно короткие. Интерфейсом пользуются между
+     парами, стоя в коридоре: анимация должна подсказывать, откуда
+     взялся элемент, и заканчиваться раньше, чем начнёт раздражать.
+     Всё движение — только transform и opacity: они не вызывают
+     пересчёт разметки и не дёргают соседние элементы. */
+  --t-fast:      .12s;   /* отклик на нажатие */
+  --t-base:      .2s;    /* появление элемента */
+  --t-slow:      .3s;    /* панель, крупные поверхности */
+
+  /* Вход: быстрый старт и мягкая остановка — элемент «прилетает».
+     Выход: наоборот, чтобы уход не задерживал взгляд. */
+  --ease-in:     cubic-bezier(.16,.84,.44,1);
+  --ease-out:    cubic-bezier(.55,0,.9,.6);
+  /* Лёгкий перелёт для панели: ощущение веса, без пружинной тряски */
+  --ease-over:   cubic-bezier(.22,1.2,.36,1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:          #041A20;
+    --surface:     #082A33;
+    --surface-2:   #0C3540;
+    --border:      #12454F;
+    --border-strong: #207B8D;
+    /* В тёмной теме наоборот: --accent светлее и проходит (4.71:1),
+       а тёмный --teal не проходит (2.88:1) */
+    --accent-text: #009FAB;
+    --border-soft: #0F3B45;
+    --ink:         #DCEFF1;
+    --ink-2:       #91B8C0;
+    --ink-3:       #6C95A0;   /* было 3.76:1 */
+    --accent-soft: #0B3D46;
+    /* Цвета состояний в тёмной теме переопределяются отдельно:
+       светлые значения на тёмных плашках давали 2.85–3.23:1
+       вместо нормы 4.5:1 — текст на цветных метках читался плохо. */
+    --ok:          #1BA062;
+    --warn:        #C37900;
+    --danger:      #D35B5B;
+    --ok-bg:       #072A1C;
+    --warn-bg:     #2A1F08;
+    --danger-bg:   #2C1010;
+    --shadow:      0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    --shadow-lg:   0 8px 32px rgba(0,0,0,.45);
+  }
+}
+/* Тёмная тема, выбранная вручную.
+
+   Значения обязаны совпадать с блоком в @media выше. Разъехаться
+   они уже успели: правка приглушённого цвета попала только в один
+   блок, и в ручной тёмной теме контраст оставался ниже нормы.
+   Слить их в один блок средствами обычного CSS нельзя, поэтому
+   совпадение проверяется тестом test_ui_accessibility.py. */
+:root[data-theme="dark"] {
+  --bg:          #041A20;
+  --surface:     #082A33;
+  --surface-2:   #0C3540;
+  --border:      #12454F;
+  --border-soft: #0F3B45;
+  --border-strong: #207B8D;
+  --ink:         #DCEFF1;
+  --ink-2:       #91B8C0;
+  --ink-3:       #6C95A0;
+  --accent-soft: #0B3D46;
+  --accent-text: #009FAB;
+  --ok:          #1BA062;
+  --warn:        #C37900;
+  --danger:      #D35B5B;
+  --ok-bg:       #072A1C;
+  --warn-bg:     #2A1F08;
+  --danger-bg:   #2C1010;
+  --shadow:      0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  --shadow-lg:   0 8px 32px rgba(0,0,0,.45);
+}
+
+/* ── База ────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+h1,h2,h3,p,figure { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--accent-text); text-decoration: none; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── Каркас ──────────────────────────────────────────────────── */
+
+.app {
+  max-width: 780px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--dark);
+  color: #fff;
+  border-bottom: 2px solid var(--teal-light);
+}
+.topbar__logo { height: 24px; width: auto; }
+.topbar__title { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+.topbar__sub {
+  font-size: 12px; font-weight: 600; letter-spacing: .2px;
+  color: var(--teal-light);
+}
+.topbar__actions { margin-left: auto; display: flex; gap: 4px; }
+.topbar__btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center; color: #fff;
+  transition: background .15s var(--ease);
+}
+.topbar__btn:hover { background: rgba(255,255,255,.12); }
+.topbar__btn svg { width: 19px; height: 19px; }
+
+/* Колокольчик со счётчиком. Счётчик не прячется за границу кнопки:
+   его задача — быть замеченным, а не аккуратно вписаться */
+.topbar__btn--bell { position: relative; }
+.topbar__dot {
+  position: absolute; top: 3px; right: 2px;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+  box-shadow: 0 0 0 2px var(--dark);
+}
+
+/* ── Уведомления ─────────────────────────────────────────────── */
+
+.note {
+  display: flex; gap: 11px; padding: 12px 13px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.note:last-child { border-bottom: none; }
+.note--unread { background: var(--accent-soft); }
+.note__icon {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text);
+}
+.note__icon svg { width: 16px; height: 16px; }
+.note__body { flex: 1; min-width: 0; }
+.note__title { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.note__text { font-size: 12.5px; color: var(--ink-2); margin-top: 3px;
+              line-height: 1.4; }
+.note__when { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+
+.main {
+  flex: 1;
+  padding: 16px 16px calc(var(--nav-h) + 88px);
+}
+
+/* ── Нижняя навигация ────────────────────────────────────────── */
+
+.nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.nav__inner { max-width: 780px; margin: 0 auto; width: 100%; display: flex; }
+.nav__item {
+  flex: 1 1 0;
+  min-width: 0;              /* иначе длинная подпись растягивает пункт */
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+  padding: 0 2px;
+  font-size: 11px; font-weight: 500;
+  color: var(--ink-3);
+  transition: color .15s var(--ease);
+  position: relative;
+}
+.nav__item span:not(.nav__badge) {
+  max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nav__item svg { width: 22px; height: 22px; }
+.nav__item.is-active { color: var(--accent-text); font-weight: 600; }
+.nav__item.is-active::before {
+  content: ""; position: absolute; top: 0;
+  width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+.nav__badge {
+  position: absolute; top: 5px; left: 50%; margin-left: 3px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 17px; text-align: center;
+}
+
+/* ── Экраны ──────────────────────────────────────────────────── */
+
+.screen { display: none; animation: fade .22s var(--ease); }
+.screen.is-active { display: block; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.section { margin-bottom: 22px; }
+.section__head {
+  display: flex; align-items: baseline; gap: 10px;
+  margin-bottom: 10px;
+}
+.section__title {
+  font-size: 12px; font-weight: 700; letter-spacing: .7px;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.section__action {
+  margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent-text);
+}
+
+/* ── Приветственный блок ─────────────────────────────────────── */
+
+.hero {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  background: linear-gradient(150deg, var(--dark) 0%, var(--dark-2) 55%, var(--teal) 100%);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.hero__greeting { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+.hero__date { font-size: 13px; opacity: .75; }
+.hero__stats { display: flex; gap: 10px; margin-top: 18px; }
+.hero__stat {
+  flex: 1; padding: 12px 10px; text-align: center;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius);
+}
+.hero__num { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.hero__label { font-size: 11px; opacity: .8; margin-top: 3px; }
+
+/* ── Карточки ────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card + .card { margin-top: 10px; }
+
+.task {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color .15s var(--ease), transform .12s var(--ease);
+}
+.task + .task { margin-top: 10px; }
+.task:active { transform: scale(.995); }
+.task:hover { border-color: var(--accent); }
+.task::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--ink-3);
+}
+.task--soon::before   { background: #E8A33D; }
+.task--today::before  { background: #E2762F; }
+.task--late::before   { background: var(--red); }
+.task--ok::before     { background: #3EA76E; }
+.task--done { opacity: .55; }
+.task--done .task__title { text-decoration: line-through; }
+
+.task__body { flex: 1; min-width: 0; }
+.task__subject {
+  font-size: 11px; font-weight: 700; letter-spacing: .5px;
+  text-transform: uppercase; color: var(--accent-text);
+  margin-bottom: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.task__title {
+  font-size: 15px; font-weight: 600; line-height: 1.35;
+  margin-bottom: 6px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task__meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  font-size: 12px; color: var(--ink-2);
+}
+.task__check {
+  flex-shrink: 0; width: 26px; height: 26px; margin-top: 2px;
+  border: 2px solid var(--border); border-radius: 50%;
+  display: grid; place-items: center;
+  transition: all .15s var(--ease);
+}
+.task__check svg { width: 14px; height: 14px; opacity: 0; color: #fff; }
+.task__check.is-done {
+  background: var(--ok); border-color: var(--ok);
+}
+.task__check.is-done svg { opacity: 1; }
+
+/* ── Метки ───────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+  background: var(--surface-2); color: var(--ink-2);
+}
+.chip--ok     { background: var(--ok-bg);     color: var(--ok); }
+.chip--warn   { background: var(--warn-bg);   color: var(--warn); }
+.chip--danger { background: var(--danger-bg); color: var(--danger); }
+.chip--accent { background: var(--accent-soft); color: var(--teal); }
+.chip svg { width: 12px; height: 12px; }
+
+/* ── Фильтры ─────────────────────────────────────────────────── */
+
+.filters {
+  display: flex; gap: 7px; overflow-x: auto;
+  padding-bottom: 4px; margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filter {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--ink-2);
+  transition: all .15s var(--ease);
+}
+.filter.is-active {
+  background: var(--dark); border-color: var(--dark); color: #fff;
+}
+
+/* ── Кнопки ──────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  width: 100%; padding: 13px 18px;
+  border-radius: var(--radius);
+  font-size: 15px; font-weight: 600;
+  background: var(--dark); color: #fff;
+  transition: background .15s var(--ease), transform .1s var(--ease);
+}
+.btn:hover:not(:disabled) { background: var(--dark-2); }
+.btn:active:not(:disabled) { transform: scale(.985); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn svg { width: 18px; height: 18px; }
+
+.btn--accent { background: var(--accent); }
+.btn--accent:hover:not(:disabled) { background: var(--teal); }
+.btn--ghost {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border);
+}
+.btn--ghost:hover:not(:disabled) { background: var(--surface-2); }
+.btn--danger { background: var(--danger-bg); color: var(--danger); }
+.btn--sm { padding: 8px 14px; font-size: 13px; width: auto; }
+.btn--icon { width: auto; padding: 9px; }
+
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { width: auto; flex: 1; white-space: nowrap; }
+
+.fab {
+  position: fixed;
+  right: max(16px, calc(50% - 390px + 16px));
+  bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 54px; height: 54px; border-radius: 18px;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff;
+  box-shadow: 0 6px 20px rgba(0,159,171,.4);
+  transition: transform .15s var(--ease);
+}
+.fab:active { transform: scale(.93); }
+.fab svg { width: 24px; height: 24px; }
+
+/* ── Поля ввода ──────────────────────────────────────────────── */
+
+.field { margin-bottom: 14px; }
+.field__label {
+  display: block; margin-bottom: 6px;
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+}
+.field__hint { margin-top: 5px; font-size: 12px; color: var(--ink-3); }
+.field__error { margin-top: 5px; font-size: 12px; color: var(--danger); }
+
+.input, .textarea, .select {
+  width: 100%; padding: 12px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 15px; color: var(--ink);
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+  -webkit-appearance: none;
+}
+.input:focus, .textarea:focus, .select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.input::placeholder, .textarea::placeholder { color: var(--ink-3); }
+.textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+.input--error { border-color: var(--danger); }
+
+.suggest {
+  margin-top: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  max-height: 220px; overflow-y: auto;
+}
+.suggest__item {
+  padding: 11px 14px; cursor: pointer; font-size: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.suggest__item:last-child { border-bottom: none; }
+.suggest__item:hover { background: var(--accent-soft); }
+.suggest__note { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* ── Список настроек ─────────────────────────────────────────── */
+
+.list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.list__item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px; width: 100%; text-align: left;
+  border-bottom: 1px solid var(--border-soft);
+  transition: background .12s var(--ease);
+}
+.list__item:last-child { border-bottom: none; }
+.list__item:hover { background: var(--surface-2); }
+.list__icon {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--teal);
+}
+.list__icon svg { width: 17px; height: 17px; }
+.list__icon--danger { background: var(--danger-bg); color: var(--danger); }
+.list__text { flex: 1; min-width: 0; }
+.list__label { display: block; font-size: 14px; font-weight: 600; }
+.list__value { display: block; font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.list__chevron { color: var(--ink-3); flex-shrink: 0; }
+.list__chevron svg { width: 16px; height: 16px; }
+
+/* ── Расписание: цели ────────────────────────────────────────── */
+
+/*
+  Расписаний у человека несколько: своя группа, поток военной
+  подготовки, соседняя группа перед сессией. Они лежат в строке
+  чипсов над экраном — так переключение стоит одного нажатия
+  и видно, что именно сейчас открыто.
+*/
+.targets {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 12px;
+}
+.targets__add {
+  flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff;
+  border: none; box-shadow: var(--shadow);
+  transition: transform var(--t-fast) var(--ease-in);
+}
+.targets__add:active { transform: scale(.92); }
+.targets__add svg { width: 17px; height: 17px; }
+.targets__strip {
+  display: flex; gap: 6px; overflow-x: auto;
+  scrollbar-width: none; padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.targets__strip::-webkit-scrollbar { display: none; }
+
+.tchip {
+  flex-shrink: 0; position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  white-space: nowrap;
+  transition: border-color var(--t-fast) var(--ease),
+              color var(--t-fast) var(--ease);
+}
+.tchip.is-active {
+  border-color: var(--accent); color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tchip__kind { width: 13px; height: 13px; opacity: .6; flex-shrink: 0; }
+.tchip__drop {
+  /* Крестик стоит на границе чипса, а не внутри строки: иначе он
+     съедает место у названия, а названия групп длинные */
+  position: absolute; top: -5px; right: -3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--ink-3);
+  border: 1px solid var(--border);
+  font-size: 11px; line-height: 1;
+}
+.tchip__drop svg { width: 8px; height: 8px; }
+
+/* ── Расписание: карусель ────────────────────────────────────── */
+
+.deck { margin-bottom: 14px; }
+
+/*
+  Вкладки над карточками. Раньше здесь были точки под каруселью —
+  ровно тот случай, когда элемент управления не сообщает, чем
+  управляет: про вторую карточку с сессией просто не узнавали,
+  пока не смахивали её случайно.
+*/
+.deck__tabs {
+  display: flex; gap: 4px; margin-bottom: 8px;
+  background: var(--surface-2); border-radius: 10px; padding: 3px;
+}
+.deck__tab {
+  flex: 1; padding: 6px 10px; border: none; background: transparent;
+  border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  color: var(--ink-3);
+  transition: background var(--t-fast) var(--ease),
+              color var(--t-fast) var(--ease);
+}
+.deck__tab.is-active { background: var(--surface); color: var(--accent-text);
+                       box-shadow: var(--shadow); }
+
+.deck__track {
+  display: flex; overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.deck__track::-webkit-scrollbar { display: none; }
+.deck__card {
+  flex: 0 0 100%; scroll-snap-align: center;
+  min-height: 92px; padding: 14px 12px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--teal), var(--dark-2));
+  color: #fff;
+  display: flex; align-items: center; gap: 8px;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+.deck__card--exams { flex-direction: column; justify-content: center; gap: 10px; }
+.deck__center { flex: 1; text-align: center; min-width: 0; }
+.deck__title { font-size: 17px; font-weight: 700; }
+.deck__sub   { font-size: 12.5px; opacity: .82; margin-top: 2px; }
+.deck__nav {
+  flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.16); color: #fff; border: none;
+  transition: background var(--t-fast) var(--ease);
+}
+.deck__nav:active { background: rgba(255,255,255,.3); }
+.deck__nav svg { width: 15px; height: 15px; }
+.deck__exam { width: 100%; display: flex; align-items: center; gap: 10px; }
+.deck__exam-icon {
+  width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; background: rgba(255,255,255,.16);
+}
+.deck__exam-icon svg { width: 16px; height: 16px; }
+.deck__exam-text { min-width: 0; }
+.deck__exam-title { font-size: 14px; font-weight: 600; }
+.deck__exam-sub { font-size: 12px; opacity: .82; margin-top: 1px; }
+.deck__link {
+  width: 100%; padding: 7px 0; border: none;
+  border-radius: 10px; background: rgba(255,255,255,.16); color: #fff;
+  font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.deck__link svg { width: 13px; height: 13px; }
+
+/* ── Расписание: что идёт сейчас ─────────────────────────────── */
+
+/*
+  Полоса над лентой отвечает на вопрос, ради которого расписание
+  и открывают на ходу: где я должен быть в эту минуту и сколько
+  осталось. Пока идёт пара — её остаток, между парами — ожидание.
+*/
+.nowbar {
+  padding: 11px 13px; margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--accent-soft); color: var(--teal);
+  border: 1px solid transparent;
+}
+.nowbar__head {
+  display: flex; align-items: baseline; gap: 8px;
+  font-size: 13px; font-weight: 700;
+}
+.nowbar__left { margin-left: auto; font-size: 12px; font-weight: 600; opacity: .8; }
+.nowbar__sub { font-size: 12px; margin-top: 2px; opacity: .85; }
+.nowbar__track {
+  height: 3px; margin-top: 8px; border-radius: 2px;
+  background: rgba(0,120,128,.2); overflow: hidden;
+}
+.nowbar__fill {
+  height: 100%; border-radius: 2px; background: var(--teal);
+  transition: width var(--t-slow) var(--ease);
+}
+
+/* ── Расписание: дни ─────────────────────────────────────────── */
+
+.days {
+  display: flex; gap: 6px; overflow-x: auto;
+  margin-bottom: 14px; padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.days::-webkit-scrollbar { display: none; }
+.day {
+  flex-shrink: 0; min-width: 52px; padding: 8px 6px;
+  border-radius: var(--radius-sm); text-align: center;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: all .15s var(--ease);
+}
+.day__name { font-size: 10px; font-weight: 600; color: var(--ink-3);
+             text-transform: uppercase; letter-spacing: .4px; }
+.day__num  { font-size: 17px; font-weight: 700; margin-top: 2px; }
+.day.is-active { background: var(--dark); border-color: var(--dark); color: #fff; }
+.day.is-active .day__name { color: rgba(255,255,255,.7); }
+.day.is-today:not(.is-active) { border-color: var(--accent); }
+.day__dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent); margin: 3px auto 0;
+}
+.day.is-active .day__dot { background: #fff; }
+
+.lesson {
+  display: flex; gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color .15s var(--ease);
+}
+.lesson:hover, .lesson:focus-visible { border-color: var(--accent); }
+.lesson + .lesson { margin-top: 8px; }
+.lesson__time {
+  flex-shrink: 0; width: 46px; text-align: center;
+  padding-right: 12px; border-right: 1px solid var(--border);
+}
+.lesson__start { font-size: 15px; font-weight: 700; }
+.lesson__end   { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.lesson__body  { flex: 1; min-width: 0; }
+.lesson__name  { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.lesson__meta  { font-size: 12px; color: var(--ink-2); margin-top: 4px;
+                 display: flex; flex-wrap: wrap; gap: 8px; }
+.lesson--now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* ── Расписание: карточка пары ───────────────────────────────── */
+
+/*
+  Пара — не строка таблицы, а карточка: у одного занятия бывает
+  три подгруппы с разными аудиториями и преподавателями, и в
+  табличную ячейку это не укладывается никак. Слева иконка
+  предмета — она нужна, чтобы день читался взглядом; справа
+  номер пары — им называют время в разговоре.
+*/
+.slot {
+  display: flex; gap: 11px;
+  padding: 12px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.slot + .slot, .gap + .slot, .slot + .gap { margin-top: 8px; }
+.slot__icon {
+  flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text);
+}
+.slot__icon svg { width: 17px; height: 17px; }
+.slot__body { flex: 1; min-width: 0; }
+.slot__title {
+  font-size: 14px; font-weight: 700; line-height: 1.3;
+  padding-right: 18px;                 /* место под номер пары */
+}
+.slot__time {
+  font-size: 12px; color: var(--ink-3); margin-top: 3px;
+}
+.slot__time b { font-weight: 600; color: var(--ink-2); }
+.slot__places { margin-top: 7px; display: grid; gap: 5px; }
+.slot__place {
+  display: flex; align-items: flex-start; gap: 6px;
+  font-size: 12px; line-height: 1.35;
+}
+.slot__pin { width: 12px; height: 12px; margin-top: 2px;
+             color: var(--ink-3); flex-shrink: 0; }
+.slot__room { font-weight: 600; color: var(--ink); }
+.slot__who  { color: var(--ink-3); }
+.slot__num {
+  position: absolute; right: 13px;
+  font-size: 12px; font-weight: 700; color: var(--ink-3);
+}
+.slot { position: relative; }
+.slot--now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.slot--exam .slot__icon { background: var(--warn-bg); color: var(--warn); }
+.slot--past { opacity: .55; }
+.slot__tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 7px; padding: 3px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+  background: var(--warn-bg); color: var(--warn);
+}
+.slot__tag svg { width: 11px; height: 11px; }
+
+/*
+  Окно между парами — часть дня, которую планируют: сходить в
+  столовую, доехать до другого корпуса. В ленте занятий его не было
+  видно, и день выглядел плотнее, чем есть.
+*/
+.gap {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 13px; margin-top: 8px;
+  font-size: 12px; color: var(--ink-3);
+}
+.gap::before, .gap::after {
+  content: ""; flex: 1; height: 1px; background: var(--border);
+}
+.gap__text { flex-shrink: 0; font-weight: 600; }
+
+.dayactions {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.dayactions .btn { flex: 1; }
+
+/* Столбцы совмещённого дня: две группы рядом, чтобы найти общее
+   окно. Прокручиваются вбок — на телефоне три колонки не встанут */
+.overlap { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.overlap::-webkit-scrollbar { display: none; }
+.overlap__col { flex: 0 0 78%; min-width: 0; }
+.overlap__head {
+  font-size: 13px; font-weight: 700; margin-bottom: 8px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.overlap__row {
+  font-size: 12.5px; padding: 7px 0; line-height: 1.4;
+  border-bottom: 1px solid var(--border-soft);
+}
+.overlap__row b { font-weight: 700; }
+.overlap__row span { color: var(--ink-3); }
+
+/* ── Расписание: поиск цели ──────────────────────────────────── */
+
+.finder__hint {
+  font-size: 12.5px; color: var(--ink-3); margin: 10px 2px 12px;
+}
+.finder__row {
+  display: flex; gap: 8px; align-items: center;
+}
+.found {
+  width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.found + .found { margin-top: 8px; }
+.found__icon {
+  width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--teal);
+}
+.found__icon svg { width: 15px; height: 15px; }
+.found__text { min-width: 0; flex: 1; }
+.found__title { font-size: 14px; font-weight: 600; }
+.found__sub {
+  font-size: 12px; color: var(--ink-3); margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.found.is-added { opacity: .55; }
+
+.skeleton--slot { height: 76px; margin-bottom: 8px; border-radius: var(--radius); }
+.skeleton--line { height: 14px; width: 60%; border-radius: 7px;
+                  background: rgba(255,255,255,.22); }
+
+/* ── Пустые состояния ────────────────────────────────────────── */
+
+.empty {
+  padding: 40px 24px; text-align: center;
+}
+.empty--compact { padding: 22px 16px; }
+.empty--compact .empty__icon {
+  width: 40px; height: 40px; margin-bottom: 10px; border-radius: 13px;
+}
+.empty--compact .empty__icon svg { width: 19px; height: 19px; }
+.empty--compact .empty__title { font-size: 14px; }
+.empty__icon {
+  width: 56px; height: 56px; margin: 0 auto 14px;
+  border-radius: 18px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--ink-3);
+}
+.empty__icon svg { width: 26px; height: 26px; }
+.empty__title { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.empty__text  { font-size: 13px; color: var(--ink-3); line-height: 1.5;
+                max-width: 300px; margin: 0 auto; }
+
+/* ── Всплывающие панели ──────────────────────────────────────── */
+
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(7,50,62,.5);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-base) var(--ease-in);
+}
+.overlay.is-open { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  width: 100%; max-width: 780px;
+  max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(100%);
+  transition: transform var(--t-slow) var(--ease-over);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.overlay.is-open .sheet { transform: none; }
+
+.sheet__grip {
+  width: 38px; height: 4px; border-radius: 2px;
+  background: var(--border); margin: 10px auto 4px;
+}
+.sheet__head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.sheet__title { font-size: 17px; font-weight: 700; flex: 1; }
+.sheet__close {
+  width: 32px; height: 32px; border-radius: 10px;
+  display: grid; place-items: center; color: var(--ink-3);
+  background: var(--surface-2);
+}
+.sheet__close svg { width: 16px; height: 16px; }
+.sheet__body { padding: 16px; overflow-y: auto; flex: 1; }
+.sheet__foot {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+
+/* ── Уведомления ─────────────────────────────────────────────── */
+
+.toasts {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + 20px);
+  transform: translateX(-50%);
+  z-index: 200; width: calc(100% - 32px); max-width: 420px;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: var(--radius);
+  background: var(--dark); color: #fff;
+  font-size: 14px; box-shadow: var(--shadow-lg);
+  animation: toast-in .25s var(--ease);
+}
+.toast--ok     { background: var(--ok); }
+.toast--danger { background: var(--danger); }
+.toast svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Вход ────────────────────────────────────────────────────── */
+
+.auth {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 24px;
+  background: linear-gradient(165deg, var(--dark) 0%, var(--dark-2) 60%, var(--teal) 130%);
+}
+.auth__card {
+  width: 100%; max-width: 400px; margin: 0 auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-lg);
+}
+.auth__logo { height: 40px; margin: 0 auto 20px; display: block; }
+:root[data-theme="dark"] .auth__logo,
+:root:not([data-theme="light"]) .auth__logo { }
+.auth__title { font-size: 21px; font-weight: 700; text-align: center; }
+.auth__sub {
+  font-size: 13px; color: var(--ink-3); text-align: center;
+  margin: 4px 0 22px; line-height: 1.5;
+}
+.auth__switch {
+  margin-top: 18px; text-align: center;
+  font-size: 13px; color: var(--ink-3);
+}
+.auth__note {
+  margin-top: 20px; padding: 12px 14px;
+  background: var(--surface-2); border-radius: var(--radius-sm);
+  font-size: 12px; color: var(--ink-2); line-height: 1.5;
+}
+
+/* ── Загрузка ────────────────────────────────────────────────── */
+
+/* Скелет загрузки.
+
+   Блик двигается через transform отдельного слоя, а не через
+   background-position. Смещение фона браузер не может отдать
+   видеокарте: каждый кадр он перерисовывает элемент заново, и на
+   слабом телефоне несколько таких блоков заметно греют процессор
+   ровно в тот момент, когда он занят загрузкой данных. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--border-soft) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+.skeleton--task { height: 84px; margin-bottom: 10px; border-radius: var(--radius); }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Служебное ───────────────────────────────────────────────── */
+
+.stack > * + * { margin-top: 10px; }
+.muted { color: var(--ink-3); }
+.small { font-size: 12px; }
+.center { text-align: center; }
+.hidden { display: none !important; }
+.divider { height: 1px; background: var(--border-soft); margin: 16px 0; }
+
+@media (max-width: 359px) {
+  .nav__item { font-size: 9.5px; gap: 2px; }
+  .nav__item svg { width: 20px; height: 20px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar__title { font-size: 15px; }
+  .topbar__logo { height: 20px; }
+  .main { padding-left: 12px; padding-right: 12px; }
+  .hero { padding: 16px; }
+  .hero__num { font-size: 19px; }
+  .hero__stat { padding: 10px 6px; }
+  .task { padding: 12px 12px 12px 14px; }
+  .task__title { font-size: 14px; }
+  .day { min-width: 46px; }
+}
+
+@media (min-width: 720px) {
+  .main { padding: 22px 22px calc(var(--nav-h) + 92px); }
+  .hero { padding: 24px; }
+}
+
+/* ═══ Уважение к настройке «меньше движения» ═══
+   Для людей с вестибулярными нарушениями движущийся интерфейс
+   вызывает тошноту и головокружение — это не вопрос вкуса.
+   Система сообщает о такой настройке, и её нужно исполнять.
+
+   Гасим именно движение: перемещения, масштаб, бесконечные
+   анимации. Смену цвета и прозрачности оставляем — она никого
+   не укачивает, зато без неё пропадает обратная связь на нажатие. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Появление без перемещения: элемент просто проявляется */
+  .task, .lesson, .list__item, .card, .material { transform: none !important; }
+  /* Кроме индикатора загрузки: он обязан вращаться, иначе
+     непонятно, работает система или зависла */
+  .spinner {
+    animation-duration: .7s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+
+/* ═══ Подсказка о временном пароле ═══
+   Выданный системой пароль проходит через выгрузку и переписку
+   с кафедрой. Блок заметный, но не перекрывает работу: смена
+   пароля предлагается, а не навязывается. */
+.notice {
+  background: var(--accent-soft);
+  border: 1px solid var(--teal);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.notice__title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.notice__text  { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+
+
+/* ══════════════════════════════════════════════════════════════
+   ДВИЖЕНИЕ
+   Каждая анимация отвечает на вопрос пользователя: откуда взялся
+   этот элемент, услышал ли интерфейс нажатие, куда я перешёл.
+   Декоративного движения здесь нет.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Появление списков ──
+   Карточки выходят снизу с небольшим сдвигом: взгляд успевает
+   заметить, что список наполнился, и не теряет место. Задержка
+   нарастает по позиции, но обрывается на шестом элементе —
+   иначе длинный список выкладывался бы мучительно долго. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Класс ставится только когда пришли новые данные. Без этого
+   ограничения список переигрывал бы появление на каждой отметке
+   о выполнении — самое частое действие в приложении. */
+.stagger-in > * {
+  animation: rise var(--t-base) var(--ease-in) both;
+}
+.stagger-in > *:nth-child(1) { animation-delay: 0s; }
+.stagger-in > *:nth-child(2) { animation-delay: .03s; }
+.stagger-in > *:nth-child(3) { animation-delay: .06s; }
+.stagger-in > *:nth-child(4) { animation-delay: .09s; }
+.stagger-in > *:nth-child(5) { animation-delay: .12s; }
+/* Дальше задержка не растёт: иначе длинный список выкладывался бы
+   заметно дольше, чем человек готов ждать */
+.stagger-in > *:nth-child(n+6) { animation-delay: .15s; }
+
+/* ── Отклик на нажатие ──
+   Палец закрывает то, на что нажимает, поэтому подтверждение
+   нужно всей карточке, а не только точке касания. */
+.task, .list__item, .btn, .nav__item, .day, .filter, .topbar__btn {
+  transition: transform var(--t-fast) var(--ease-in),
+              background-color var(--t-fast) var(--ease-in),
+              border-color var(--t-fast) var(--ease-in),
+              box-shadow var(--t-fast) var(--ease-in);
+}
+.task:active, .list__item:active, .day:active, .filter:active { transform: scale(.985); }
+.btn:active, .topbar__btn:active { transform: scale(.96); }
+.nav__item:active { transform: scale(.92); }
+
+/* Отрыв карточки при наведении — только там, где есть курсор.
+   На телефоне :hover залипает после касания. */
+@media (hover: hover) and (pointer: fine) {
+  .task:hover, .card:hover { box-shadow: var(--shadow-lg); }
+  .btn:hover { filter: brightness(1.06); }
+}
+
+/* ── Отметка о выполнении ──
+   Главное действие студента. Короткий кивок в ответ — понятно,
+   что система приняла нажатие, ещё до ответа сервера. */
+@keyframes checked {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.task__check.is-done { animation: checked .26s var(--ease-in); }
+.task__check svg { transition: transform var(--t-fast) var(--ease-in); }
+
+/* Выполненное задание приглушается плавно, а не мигает */
+.task--done { transition: opacity var(--t-base) var(--ease-in); }
+
+/* ── Переключение экранов ──
+   Небольшой сдвиг вверх подсказывает, что содержимое сменилось
+   целиком, а не дорисовалось. */
+.screen { animation: screen-in var(--t-base) var(--ease-in); }
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Полоса дней в расписании ──
+   Выбранный день слегка приподнят: видно, к какому дню относится
+   список занятий под полосой. */
+.day { transition: transform var(--t-fast) var(--ease-in),
+                   background-color var(--t-fast) var(--ease-in); }
+.day.is-active { transform: translateY(-2px); }
+
+/* ── Нижняя навигация ── */
+.nav__item svg { transition: transform var(--t-base) var(--ease-over); }
+.nav__item.is-active svg { transform: translateY(-2px) scale(1.08); }
+
+/* ── Кнопка добавления ── */
+.fab { transition: transform var(--t-base) var(--ease-over),
+                   box-shadow var(--t-base) var(--ease-in); }
+.fab:active { transform: scale(.92); }
+@media (hover: hover) and (pointer: fine) {
+  .fab:hover { transform: translateY(-2px) scale(1.04); }
+}
+
+/* ── Появление уведомления о временном пароле ── */
+.notice { animation: rise var(--t-slow) var(--ease-in) both; }
+
+/* ── Видимый фокус ──
+   Обводка нужна тем, кто ходит по интерфейсу с клавиатуры.
+   :focus-visible не показывает её при обычном нажатии мышью. */
+.btn:focus-visible, .nav__item:focus-visible, .task:focus-visible,
+.list__item:focus-visible, .input:focus-visible, .day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Смена содержимого после загрузки ──
+   Скелет уступает место данным проявлением, без рывка. */
+@keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+.is-loaded { animation: settle var(--t-base) var(--ease-in); }
+
+
+/* ══════════════════════════════════════════════════════════════
+   ЦЕЛИ КАСАНИЯ (WCAG 2.5.5)
+   Норма — 44×44 пикселя. Промах по маленькой кнопке особенно
+   мешает тем, у кого дрожат руки, и всем в транспорте на ходу.
+
+   Область нажатия расширяется невидимым слоем, а не размером
+   самого элемента: вид не меняется, попадать становится легче.
+   ══════════════════════════════════════════════════════════════ */
+
+.task__check, .topbar__btn, .btn--icon, .filter, .day, .sheet__close {
+  position: relative;
+}
+.task__check::after, .topbar__btn::after, .btn--icon::after,
+.filter::after, .day::after, .sheet__close::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px; min-height: 44px;
+  width: 100%; height: 100%;
+}
+
+/* Отметка о выполнении — главное действие студента. Сама галочка
+   26 пикселей, чтобы не спорить с карточкой, но нажимается по 44. */
+.task__check { z-index: 1; }
+
+/* Нижняя навигация: полоса 64 пикселя, каждый пункт растянут
+   на всю высоту — попасть можно куда угодно в своей колонке. */
+.nav__item { min-height: 44px; }
+
+/* Пункты списков в профиле и настройках */
+.list__item { min-height: 44px; }
+
+/* На устройствах с курсором ограничение не нужно: мышью
+   попадают точно, и раздутые области только мешают вёрстке. */
+@media (hover: hover) and (pointer: fine) {
+  .task__check::after, .topbar__btn::after, .btn--icon::after,
+  .filter::after, .day::after, .sheet__close::after {
+    min-width: 0; min-height: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   МИНИ-ПРИЛОЖЕНИЕ TELEGRAM
+
+   Тот же интерфейс, но внутри мессенджера у окна уже есть
+   собственная шапка и своя кнопка возврата. Здесь снимается
+   только то, что дублируется или мешает.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Тему задаёт мессенджер: своя кнопка переключала бы её на секунду,
+   до следующего события themeChanged, и выглядела бы сломанной */
+.in-telegram #btnTheme { display: none; }
+
+/* У окна мини-приложения своя шапка с названием бота, поэтому
+   наша становится тоньше: две полосы подряд съедали бы экран */
+.in-telegram .topbar { height: 52px; }
+.in-telegram .topbar__logo { height: 26px; }
+
+/* Свайп вниз в Telegram закрывает окно, и «резинка» прокрутки
+   у нижнего края провоцирует закрытие посреди списка */
+.in-telegram { overscroll-behavior-y: none; }
+
+/* Фон мессенджера, если он его сообщил: на тёмной теме Telegram
+   белая полоса под содержимым бросается в глаза */
+.in-telegram body { background: var(--tg-bg, var(--bg)); }

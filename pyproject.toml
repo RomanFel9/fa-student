@@ -1,0 +1,50 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+# Нижняя поддерживаемая версия, та же, что проверяет run.py и обещает
+# ЗАПУСК.md. При target-version = "py312" линтер требовал datetime.UTC,
+# которого в Python 3.10 нет, — правка по его совету ломала запуск.
+target-version = "py310"
+# legacy/ — версия 1, оставлена только для справки при переносе
+# данных (см. legacy/README.md); в production не участвует и не
+# рассчитана на соответствие текущим стандартам кода
+exclude = ["alembic/versions", "legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "S", "C4", "SIM"]
+# E501 — длину строк контролируем форматтером
+# B008 — Depends() в аргументах это идиома FastAPI
+# S101 — assert в тестах допустим
+# N812 — псевдонимы M/FA для моделей и справочника читаются лучше
+ignore = ["E501", "B008", "S101", "N812"]
+
+[tool.ruff.lint.per-file-ignores]
+# S105/S106/S107 — строки вида "access"/"refresh" и тестовые пароли
+# фикстур (например "EditorPass2026" по умолчанию у хелпера) линтер
+# принимает за настоящие секреты
+"tests/*"                    = ["S105", "S106", "S107", "E702"]
+"app/core/security.py"       = ["S105"]   # "typ": "access" — не пароль
+"app/services/auth_service.py" = ["S110"] # аудит не должен ломать операцию
+"app/core/cache.py"          = ["S110"]   # сбой кэша не критичен
+"app/core/observability.py"  = ["S110"]   # метрики не должны ломать запрос
+"app/api/auth.py"            = ["S105"]   # token_type="bearer" — не пароль
+"app/bots/max_bot.py"        = ["S105"]   # ST_PASSWORD — имя состояния диалога
+"app/bots/telegram_bot.py"   = ["S105", "S110"]  # заглушка токена, удаление сообщения
+"manage.py"                  = ["S603", "S607", "E702"]  # вызов pg_dump
+"alembic/env.py"             = ["E402"]
+"run.py"                     = ["E402", "S603", "S607", "E701", "S605", "S104", "S110"]
+"app/core/console.py"        = ["S110"]  # сбой смены кодировки не критичен
+"tests/test_console.py"      = ["S603"]  # запуск своих же скриптов
+"tests/test_tls_trust.py"    = ["S603", "S607"]  # openssl для тестового CA
+"tests/test_security_boundaries.py" = ["S108"]  # несуществующий путь во вложении
+"app/fa_structure.py"        = ["N806"]  # словарь-константа внутри функции
+"tests/conftest.py"          = ["E402"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["*/tests/*", "*/alembic/*"]
